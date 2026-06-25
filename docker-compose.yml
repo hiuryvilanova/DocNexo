@@ -1,0 +1,31 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DOCNEXO_ENV: production
+      DOCNEXO_SECRET_KEY: ${DOCNEXO_SECRET_KEY:?Defina DOCNEXO_SECRET_KEY com pelo menos 32 caracteres}
+      DOCNEXO_CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+      DOCNEXO_DEV_OFFLINE_LOGIN: "false"
+      DOCNEXO_DISABLE_DOCS: "true"
+      DOCNEXO_FS_OS_ACTIONS: "false"
+      DOCNEXO_ALLOW_CLIENT_AI_SETTINGS: "false"
+      DOCNEXO_OLLAMA_URL: http://127.0.0.1:11434
+    volumes:
+      - backend-data:/app/uploads
+      - backend-db:/app/data
+    working_dir: /app
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:8000/api
+    depends_on:
+      - backend
+
+volumes:
+  backend-data:
+  backend-db:
